@@ -1,0 +1,69 @@
+classDiagram
+    direction TB
+    class Identifiable {
+        <<interface>>
+        +getId() Long
+        +setId(Long id)
+    }
+    class Membership {
+        <<abstract>>
+        -BigDecimal monthlyFee
+        +getType()* MembershipType
+        +calculateClassPrice(BigDecimal)* BigDecimal
+    }
+    class BasicMembership {
+        +getType() MembershipType
+        +calculateClassPrice(BigDecimal) BigDecimal
+    }
+    class PremiumMembership {
+        +getType() MembershipType
+        +calculateClassPrice(BigDecimal) BigDecimal
+    }
+    class StudentMembership {
+        -int discountPercent
+        +getType() MembershipType
+        +calculateClassPrice(BigDecimal) BigDecimal
+    }
+    class Member {
+        -Long id
+        -String name
+        -String email
+        -Membership membership
+    }
+    class Trainer {
+        -Long id
+        -String name
+        -ClassType speciality
+    }
+    class FitnessClass {
+        -Long id
+        -String name
+        -ClassType type
+        -Trainer trainer
+        -LocalDateTime startTime
+        -int capacity
+        -BigDecimal price
+        +hasStartedBy(LocalDateTime) boolean
+    }
+    class ClassBooking {
+        -Long id
+        -Member member
+        -FitnessClass fitnessClass
+        -LocalDateTime bookedAt
+        -BigDecimal classPrice
+        -BigDecimal penalty
+        -BookingStatus status
+        +getTotalPrice() BigDecimal
+        +takesPlace() boolean
+    }
+    Membership <|-- BasicMembership
+    Membership <|-- PremiumMembership
+    Membership <|-- StudentMembership
+    Identifiable <|.. Member
+    Identifiable <|.. Trainer
+    Identifiable <|.. FitnessClass
+    Identifiable <|.. ClassBooking
+    Member "1" *-- "1" Membership : has
+    Trainer "1" <-- "0..*" FitnessClass : led by
+    Member "1" <-- "0..*" ClassBooking : made by
+    FitnessClass "1" <-- "0..*" ClassBooking : for

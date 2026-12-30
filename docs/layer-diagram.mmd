@@ -1,0 +1,102 @@
+classDiagram
+    direction TB
+    class MemberController
+    class TrainerController
+    class FitnessClassController
+    class BookingController
+    class MemberService {
+        +create(MemberRequest) Member
+        +update(Long, MemberRequest) Member
+        +delete(Long)
+        +findBookings(Long) List~ClassBooking~
+    }
+    class TrainerService {
+        +create(TrainerRequest) Trainer
+        +findClasses(Long) List~FitnessClass~
+    }
+    class FitnessClassService {
+        +search(ClassType) List~FitnessClass~
+        +create(FitnessClassRequest) FitnessClass
+        +findBookings(Long) List~ClassBooking~
+    }
+    class BookingService {
+        +book(Long, Long) ClassBooking
+        +changeStatus(Long, BookingStatus) ClassBooking
+        +summarise() BookingSummary
+    }
+    class RecommendationService {
+        +recommendFor(Long) List~ClassRecommendation~
+    }
+    class MembershipFactory {
+        +create(MembershipType) Membership
+    }
+    class PenaltyRule {
+        <<interface>>
+        +calculatePenalty(List~ClassBooking~) BigDecimal
+    }
+    class StandardPenaltyRule
+    class NoShowPenaltyRule {
+        -BigDecimal feePerNoShow
+        -BigDecimal maximumPenalty
+        -int windowDays
+    }
+    class CrudStore~T, ID~ {
+        <<interface>>
+        +findAll() List~T~
+        +findById(ID) Optional~T~
+        +save(T) T
+        +deleteById(ID)
+    }
+    class InMemoryStore~T~ {
+        <<abstract>>
+        -Map items
+        -AtomicLong lastId
+    }
+    class MemberRepository {
+        <<interface>>
+    }
+    class TrainerRepository {
+        <<interface>>
+    }
+    class FitnessClassRepository {
+        <<interface>>
+    }
+    class ClassBookingRepository {
+        <<interface>>
+        +countPlacesTaken(Long) long
+    }
+    MemberController --> MemberService
+    MemberController --> RecommendationService
+    TrainerController --> TrainerService
+    FitnessClassController --> FitnessClassService
+    BookingController --> BookingService
+    BookingService --> MemberService
+    BookingService --> FitnessClassService
+    BookingService --> PenaltyRule
+    BookingService --> ClassBookingRepository
+    PenaltyRule <|.. StandardPenaltyRule
+    PenaltyRule <|.. NoShowPenaltyRule
+    MemberService --> MembershipFactory
+    MemberService --> MemberRepository
+    MemberService --> ClassBookingRepository
+    TrainerService --> TrainerRepository
+    TrainerService --> FitnessClassRepository
+    FitnessClassService --> TrainerService
+    FitnessClassService --> FitnessClassRepository
+    FitnessClassService --> ClassBookingRepository
+    RecommendationService --> MemberService
+    RecommendationService --> FitnessClassRepository
+    RecommendationService --> ClassBookingRepository
+    CrudStore <|-- MemberRepository
+    CrudStore <|-- TrainerRepository
+    CrudStore <|-- FitnessClassRepository
+    CrudStore <|-- ClassBookingRepository
+    CrudStore <|.. InMemoryStore
+    InMemoryStore <|-- InMemoryMemberRepository
+    InMemoryStore <|-- InMemoryTrainerRepository
+    InMemoryStore <|-- InMemoryFitnessClassRepository
+    InMemoryStore <|-- InMemoryClassBookingRepository
+    MemberRepository <|.. InMemoryMemberRepository
+    TrainerRepository <|.. InMemoryTrainerRepository
+    FitnessClassRepository <|.. InMemoryFitnessClassRepository
+    ClassBookingRepository <|.. InMemoryClassBookingRepository
