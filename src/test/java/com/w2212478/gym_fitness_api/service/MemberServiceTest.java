@@ -4,6 +4,7 @@ import static com.w2212478.gym_fitness_api.TestData.NOW;
 import static com.w2212478.gym_fitness_api.TestData.basicMember;
 import static com.w2212478.gym_fitness_api.TestData.booking;
 import static com.w2212478.gym_fitness_api.TestData.fitnessClass;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
@@ -41,6 +42,20 @@ class MemberServiceTest {
     private MemberService memberService;
 
     private final Member member = basicMember(1L);
+
+    @Test
+    void searchFiltersByNameIgnoringCaseAndListsEveryoneWithoutOne() {
+        Member amara = basicMember(1L);
+        amara.setName("Amara Silva");
+        Member ben = basicMember(2L);
+        ben.setName("Ben Carter");
+        when(memberRepository.findAll()).thenReturn(List.of(amara, ben));
+
+        assertThat(memberService.search("amara")).containsExactly(amara);
+        assertThat(memberService.search("SILVA")).containsExactly(amara);
+        assertThat(memberService.search(null)).containsExactly(amara, ben);
+        assertThat(memberService.search("  ")).containsExactly(amara, ben);
+    }
 
     @Test
     void emailCannotBeUsedByTwoMembers() {
