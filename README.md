@@ -29,7 +29,7 @@ Data is kept in memory, so it is reset each time the application restarts.
 
 | Method and path | What it does |
 |---|---|
-| `GET /members`, `GET /members/{id}` | List members, get one |
+| `GET /members`, `GET /members?name=amara`, `GET /members/{id}` | List members, search by name, get one |
 | `POST /members`, `PUT /members/{id}`, `DELETE /members/{id}` | Create, update, delete |
 | `GET /members/{id}/bookings` | One member's bookings (F5) |
 | `GET /members/{id}/recommendations` | Recommended classes (F9) |
