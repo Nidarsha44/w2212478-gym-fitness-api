@@ -1,6 +1,7 @@
 package com.w2212478.gym_fitness_api.service;
 
 import java.util.List;
+import java.util.Locale;
 
 import org.springframework.stereotype.Service;
 
@@ -27,8 +28,12 @@ public class MemberService {
         this.membershipFactory = membershipFactory;
     }
 
-    public List<Member> findAll() {
-        return memberRepository.findAll();
+    /** Lists members whose name contains the search text, ignoring case, or every member when it is blank. */
+    public List<Member> search(String name) {
+        String searchText = name == null ? "" : name.trim().toLowerCase(Locale.ROOT);
+        return memberRepository.findAll().stream()
+                .filter(member -> member.getName().toLowerCase(Locale.ROOT).contains(searchText))
+                .toList();
     }
 
     public Member findById(Long id) {

@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -36,10 +37,10 @@ public class MemberController {
         this.recommendationService = recommendationService;
     }
 
-    @Operation(summary = "List all members")
+    @Operation(summary = "List all members, or search by name, e.g. /members?name=amara")
     @GetMapping
-    public List<Member> findAll() {
-        return memberService.findAll();
+    public List<Member> search(@RequestParam(required = false) String name) {
+        return memberService.search(name);
     }
 
     @Operation(summary = "Get one member by ID")
